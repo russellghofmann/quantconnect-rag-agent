@@ -100,6 +100,66 @@ def load_checkpoint(path: Path) -> int:
 def save_checkpoint(path: Path, last_page: int) -> None:
     path.write_text(json.dumps({"last_page": last_page}, indent=2), encoding="utf-8")
 
+from tqdm import tqdm
+
+def ingest_pdf_to_chroma(
+    pdf_path: Path,
+    persist_dir: Path,
+    collection_name: str = "quantconnect_docs",
+    embedding_model: str = "BAAI/bge-small-en-v1.5",
+    max_chars: int = 2000,
+    overlap: int = 200,
+    batch_size: int = 64,
+) -> None:
+    pdf_path = pdf_path.resolve()
+    persist_dir = persist_dir.resolve()
+    persist_dir.mkdir(parents=True, exist_ok=True)
+
+    checkpoint_path = persist_dir / "ingest_checkpoint.json"
+    last_done_page = load_checkpoint(checkpoint_path)
+
+    doc_id = sha256_file(pdf_path)
+    collection = get_chroma_collection(persist_dir, name=collection_name)
+    embedder = get_embedder(embedding_model)
+
+    # buffers for batching
+    ids: list[str] = []
+    docs: list[str] = []
+    metas: list[dict] = []
+
+    pages_iter = extract_pdf_pages(pdf_path)
+    for page in tqdm(pages_iter, desc="Ingesting pages"):
+        page_num = page["page_number"]
+        if page_num <= last_done_page:
+            continue
+
+        cleaned = clean_text(page["text"])
+        chunks = chunk_page(cleaned, max_chars=max_chars, overlap=overlap)
+
+        for chunk_index, chunk_text in enumerate(chunks):
+            chunk_id = f"{doc_id}:p{page_num}:c{chunk_index}"
+            ids.append(chunk_id)
+            docs.append(chunk_text)
+            metas.append({
+                "source": str(pdf_path),
+                "doc_id": doc_id,
+                "page": page_num,
+                "chunk_index": chunk_index,
+            })
+
+            if len(ids) >= batch_size:
+                vectors = embedder.encode(docs, normalize_embeddings=True).tolist()
+                collection.upsert(ids=ids, documents=docs, metadatas=metas, embeddings=vectors)
+                ids.clear(); docs.clear(); metas.clear()
+
+        # checkpoint at page granularity (safe + fast)
+        save_checkpoint(checkpoint_path, page_num)
+
+    # flush remainder
+    if ids:
+        vectors = embedder.encode(docs, normalize_embeddings=True).tolist()
+        collection.upsert(ids=ids, documents=docs, metadatas=metas, embeddings=vectors)
+        ids.clear(); docs.clear(); metas.clear()
 
 if __name__ == "__main__":
     import sys
