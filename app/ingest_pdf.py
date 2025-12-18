@@ -89,6 +89,17 @@ from sentence_transformers import SentenceTransformer
 def get_embedder(model_name: str = "BAAI/bge-small-en-v1.5") -> SentenceTransformer:
     return SentenceTransformer(model_name)
 
+import json
+
+def load_checkpoint(path: Path) -> int:
+    if not path.exists():
+        return 0
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return int(data.get("last_page", 0))
+
+def save_checkpoint(path: Path, last_page: int) -> None:
+    path.write_text(json.dumps({"last_page": last_page}, indent=2), encoding="utf-8")
+
 
 if __name__ == "__main__":
     import sys
