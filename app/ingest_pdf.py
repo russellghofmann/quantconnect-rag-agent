@@ -56,3 +56,21 @@ def chunk_page(text: str, max_chars: int = 2000, overlap: int = 200) -> list[str
         start = end - overlap
 
     return chunks
+
+def preview_ingestion(pdf_path: Path, max_pages: int = 3) -> None:
+    for page in extract_pdf_pages(pdf_path):
+        cleaned = clean_text(page["text"])
+        chunks = chunk_page(cleaned)
+
+        print(f"\n--- Page {page['page_number']} ---")
+        print(f"Chunks: {len(chunks)}")
+        print(chunks[0][:500])
+
+        if page["page_number"] >= max_pages:
+            break
+
+
+if __name__ == "__main__":
+    import sys
+
+    preview_ingestion(Path(sys.argv[1]))
