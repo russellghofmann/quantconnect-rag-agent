@@ -9,5 +9,5 @@ class Settings(BaseSettings):
 
     llm_base_url: str = "http://127.0.0.1:8001"
     llm_api_key: str | None = None
-    llm_model: str = "qwen2.5-7b-instruct-q4_k_m.gguf"
+    llm_model: str = "/root/models/qwen2.5/qwen2.5-7b-instruct-q4_k_m.gguf"
     llm_timeout_s: float = 120.0
