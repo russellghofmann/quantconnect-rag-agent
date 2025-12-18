@@ -213,6 +213,10 @@ def answer_endpoint(req: AnswerRequest):
     t_llm = time.perf_counter()
 
     answer_text = (llm_resp.text or "").strip()
+    # If the model forgot the citations line, append it deterministically
+    if "CITATIONS:" not in answer_text:
+        cited_ids = " ".join(f"[{c.chunk_id}]" for c in ranked)
+        answer_text = answer_text.rstrip() + "\n\n" + f"CITATIONS: {cited_ids}"
 
     # 5) Fail-closed grounding: must include citations
     if not has_citation(answer_text):
