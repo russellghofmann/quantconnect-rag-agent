@@ -7,3 +7,49 @@ settings = Settings()
 @app.get("/healthz")
 def healthz():
     return {"ok": True, "env": settings.env}
+
+from pathlib import Path
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+from .settings import Settings
+from .retrieve import retrieve
+
+app = FastAPI(title="RAG + Constrained Agent Prototype")
+settings = Settings()
+
+
+class RetrieveRequest(BaseModel):
+    query: str
+    k: int = 5
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True, "env": settings.env}
+
+
+@app.post("/retrieve")
+def retrieve_endpoint(req: RetrieveRequest):
+    chunks = retrieve(
+        query=req.query,
+        persist_dir=Path(settings.chroma_persist_dir),
+        collection_name=settings.chroma_collection,
+        embedding_model=settings.embedding_model,
+        k=req.k,
+    )
+    return {
+        "query": req.query,
+        "k": req.k,
+        "results": [
+            {
+                "chunk_id": c.chunk_id,
+                "score": c.score,
+                "page": c.metadata.get("page"),
+                "source": c.metadata.get("source"),
+                "chunk_index": c.metadata.get("chunk_index"),
+                "text": c.text,
+            }
+            for c in chunks
+        ],
+    }
