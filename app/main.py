@@ -28,7 +28,7 @@ class AnswerRequest(BaseModel):
     query: str
     k: int = 5
     min_score: float = 0.0
-    max_tokens = min(req.max_tokens, 800)
+    max_tokens: int = 800
 
 
 def expand_queries(q: str) -> List[str]:
