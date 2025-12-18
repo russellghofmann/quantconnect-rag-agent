@@ -162,6 +162,24 @@ def ingest_pdf_to_chroma(
         ids.clear(); docs.clear(); metas.clear()
 
 if __name__ == "__main__":
-    import sys
+    import argparse
 
-    preview_ingestion(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("pdf", type=Path)
+    parser.add_argument("--persist-dir", type=Path, default=Path("./chroma"))
+    parser.add_argument("--collection", type=str, default="quantconnect_docs")
+    parser.add_argument("--model", type=str, default="BAAI/bge-small-en-v1.5")
+    parser.add_argument("--max-chars", type=int, default=2000)
+    parser.add_argument("--overlap", type=int, default=200)
+    parser.add_argument("--batch-size", type=int, default=64)
+    args = parser.parse_args()
+
+    ingest_pdf_to_chroma(
+        pdf_path=args.pdf,
+        persist_dir=args.persist_dir,
+        collection_name=args.collection,
+        embedding_model=args.model,
+        max_chars=args.max_chars,
+        overlap=args.overlap,
+        batch_size=args.batch_size,
+    )
