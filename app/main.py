@@ -53,3 +53,12 @@ def retrieve_endpoint(req: RetrieveRequest):
             for c in chunks
         ],
     }
+
+@app.get("/stats")
+def stats():
+    from pathlib import Path
+    from .retrieve import get_collection
+
+    col = get_collection(Path(settings.chroma_persist_dir), settings.chroma_collection)
+    # Chroma supports count()
+    return {"collection": settings.chroma_collection, "count": col.count()}
