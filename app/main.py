@@ -30,7 +30,7 @@ def healthz():
     return {"ok": True, "env": settings.env}
 
 
-@@app.post("/retrieve")
+@app.post("/retrieve")
 def retrieve_endpoint(req: RetrieveRequest):
     chunks = retrieve(
         query=req.query,
