@@ -69,6 +69,26 @@ def preview_ingestion(pdf_path: Path, max_pages: int = 3) -> None:
         if page["page_number"] >= max_pages:
             break
 
+import hashlib
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+import chromadb
+
+def get_chroma_collection(persist_dir: Path, name: str = "quantconnect_docs"):
+    client = chromadb.PersistentClient(path=str(persist_dir))
+    return client.get_or_create_collection(name=name)
+
+from sentence_transformers import SentenceTransformer
+
+def get_embedder(model_name: str = "BAAI/bge-small-en-v1.5") -> SentenceTransformer:
+    return SentenceTransformer(model_name)
+
 
 if __name__ == "__main__":
     import sys
