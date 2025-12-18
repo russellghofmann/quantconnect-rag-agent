@@ -219,7 +219,7 @@ def answer_endpoint(req: AnswerRequest):
         answer_text = answer_text.rstrip() + "\n\n" + f"CITATIONS: {cited_ids}"
 
     # 5) Fail-closed grounding: must include citations
-    if not has_citation(answer_text):
+    if "CITATIONS:" not in answer_text:
         answer_text = (
             "I don't have enough evidence in the provided docs to answer that without guessing. "
             "Here are the most relevant excerpts I found."
