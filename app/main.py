@@ -181,15 +181,17 @@ def answer_endpoint(req: AnswerRequest):
         "You are a QuantConnect documentation assistant.\n"
         "Answer ONLY using the provided excerpts.\n"
         "If the excerpts do not contain the answer, say so.\n"
-        "Include bracketed chunk_id citations like [<chunk_id>] for every claim.\n"
-        "Do not invent APIs or syntax not present in the excerpts."
+        "You MUST end your response with a single line exactly like:\n"
+        "CITATIONS: [chunk_id] [chunk_id] ...\n"
+        "If you used no excerpts, write: CITATIONS:\n"
     )
 
     user_prompt = (
-        f"Question:\n{req.query}\n\n"
-        f"Excerpts:\n{context}\n\n"
-        f"Answer:\n"
+        f"QUESTION:\n{req.query}\n\n"
+        f"EXCERPTS:\n{context}\n\n"
+        "Provide the answer, then the required CITATIONS line.\n"
     )
+
 
     # 4) Call LLM (OpenAI-compatible endpoint)
     client = OpenAICompatClient(
