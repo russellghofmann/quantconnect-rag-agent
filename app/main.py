@@ -22,6 +22,7 @@ settings = Settings()
 class RetrieveRequest(BaseModel):
     query: str
     k: int = 5
+    min_score: float = 0.0
 
 
 @app.get("/healthz")
@@ -29,7 +30,7 @@ def healthz():
     return {"ok": True, "env": settings.env}
 
 
-@app.post("/retrieve")
+@@app.post("/retrieve")
 def retrieve_endpoint(req: RetrieveRequest):
     chunks = retrieve(
         query=req.query,
@@ -38,10 +39,13 @@ def retrieve_endpoint(req: RetrieveRequest):
         embedding_model=settings.embedding_model,
         k=req.k,
     )
-    return {
-        "query": req.query,
-        "k": req.k,
-        "results": [
+
+    kept = []
+    for c in chunks:
+        if c.score < req.min_score:
+            continue
+
+        kept.append(
             {
                 "chunk_id": c.chunk_id,
                 "score": c.score,
@@ -50,10 +54,15 @@ def retrieve_endpoint(req: RetrieveRequest):
                 "chunk_index": c.metadata.get("chunk_index"),
                 "text": c.text,
             }
-            for c in chunks
-        ],
-    }
+        )
 
+    return {
+        "query": req.query,
+        "k": req.k,
+        "min_score": req.min_score,
+        "returned": len(kept),
+        "results": kept,
+    }
 @app.get("/stats")
 def stats():
     from pathlib import Path
