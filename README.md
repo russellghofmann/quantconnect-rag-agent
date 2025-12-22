@@ -1,63 +1,65 @@
 # QuantConnect RAG + Constrained Agent Documentation Assistant
 
-A production-minded Retrieval-Augmented Generation (RAG) system that answers technical questions about QuantConnect’s Python API by grounding responses strictly in official documentation.
+This project implements a local, production-oriented documentation assistant for QuantConnect’s Python (Lean) API using Retrieval-Augmented Generation (RAG).
 
-This project is intentionally designed to demonstrate applied machine learning engineering, constrained agentic AI design, and production tradeoffs, rather than a black-box chatbot or notebook demo.
+It was built to support day-to-day development of QuantConnect algorithms, where general-purpose LLMs frequently struggle due to:
+- The size of the API surface
+- Domain-specific conventions
+- Numerous edge cases and helper functions
+- Inconsistent results when relying on model “memory” rather than documentation
+
+Instead of relying on model recall, this system answers questions by grounding responses strictly in official QuantConnect documentation.
 
 ---
 
 ## Overview
 
-Large Language Models are powerful but unreliable when answering detailed technical questions without grounding. This system addresses that problem by:
+Large language models are effective at reasoning, but unreliable when answering detailed technical questions without grounding. This is especially noticeable when working with large, idiosyncratic APIs such as QuantConnect Lean.
 
-- Retrieving relevant documentation excerpts from a large technical corpus (~5,000+ page PDF)
-- Forcing the LLM to answer only from retrieved evidence
-- Explicitly refusing to answer when sufficient evidence is not available
-- Exposing all behavior through a transparent, inspectable API
+This system addresses that by:
 
-The result is a trustworthy, debuggable documentation assistant, suitable as a foundation for real production systems.
+- Retrieving relevant excerpts from the official documentation corpus (~5,000+ pages)
+- Constructing prompts that include only retrieved evidence
+- Enforcing that answers must be supported by citations
+- Refusing to answer when sufficient evidence is not available
+
+The result is a tool that behaves more like a **deterministic documentation assistant** than a conversational chatbot.
 
 ---
 
-## Key Features
+## Key Capabilities
 
-### Retrieval-Augmented Generation (RAG)
+### Retrieval-Augmented Question Answering
 
 - Dense vector search over official QuantConnect documentation
 - Query expansion and over-fetching to improve recall
 - Score-based filtering and deduplication
-- Deterministic and inspectable retrieval pipeline
+- Deterministic retrieval pipeline with inspectable intermediate steps
 
-### Constrained Agentic Behavior
+### Grounded Responses Only
 
-- The LLM is used strictly for reasoning and synthesis
-- All actions (retrieval, filtering, refusal) are system-controlled
-- No autonomous code execution or unrestricted tool use
-- Fail-closed behavior when grounding requirements are not met
+- The language model is used only for synthesis and explanation
+- All responses must cite specific documentation chunks
+- Responses without sufficient evidence are rejected
+- When evidence is weak, the system returns relevant excerpts instead of guessing
 
-### Hallucination Mitigation
+### Local, OpenAI-Compatible Inference
 
-- Answers must include citations to document chunk IDs
-- Responses without citations are rejected
-- When evidence is insufficient, the system returns relevant excerpts instead of guessing
+- Designed to work with local LLMs via `llama.cpp`
+- Uses a standard OpenAI-compatible API interface
+- CPU-first, GPU optional
+- No dependency on hosted proprietary APIs
 
-### Local, OpenAI-Compatible LLM Inference
+### Service-Oriented Design
 
-- Uses llama.cpp with quantized GGUF models
-- Exposes a standard OpenAI-compatible API
-- Runs locally (CPU-first, GPU optional)
-- Vendor-agnostic and cost-aware
-
-### Production-Oriented API Design
-
-- FastAPI service with clear endpoints
-- Latency and token usage tracking
-- Reproducible startup via scripts
-- No notebooks required
+- Exposed as a FastAPI service
+- Clear request/response boundaries
+- Observable behavior suitable for debugging and iteration
+- Designed to be used as a local development tool
 
 ---
 
-## Architecture (High Level)
+## High-Level Architecture
 
 User Query  
 → Query Expansion  
@@ -67,8 +69,6 @@ User Query
 → Local LLM (OpenAI-compatible)  
 → Citation Validation / Refusal Logic  
 → Answer + Evidence  
-
-Key design principle: the LLM never decides what to execute — it only reasons over supplied evidence.
 
 ---
 
@@ -118,54 +118,6 @@ If not, it returns:
 - LLM Inference: llama.cpp (vLLM capable)
 - Model Example: Qwen 2.5 7B Instruct (Q4 GGUF)
 - Environment: Windows 
-
----
-
-## Why Constrained Agentic Design?
-
-This system is intentionally not a fully autonomous agent.
-
-Instead, it demonstrates a constrained agentic pattern:
-- The LLM can reason and synthesize
-- The system controls retrieval, thresholds, and execution
-- All decisions are observable and debuggable
-
-This avoids common failure modes of autonomous agents:
-- Silent hallucinations
-- Unbounded tool loops
-- Unpredictable costs
-- Difficult debugging
-
-In many production environments, controlled agentic behavior is preferable to full autonomy.
-
----
-
-## What This Project Demonstrates
-
-### Applied Machine Learning
-
-- RAG pipeline design and tuning
-- Embedding-based retrieval at scale
-- Precision vs recall tradeoffs
-
-### Agentic AI Systems
-
-- Separation of reasoning and execution
-- Constrained action spaces
-- Fail-closed safety mechanisms
-
-### Production Engineering
-
-- Service-based ML system design
-- Observability and metrics
-- Hardware- and cost-aware inference
-- Reproducible environments
-
-### Practical LLM Safety
-
-- Explicit grounding enforcement
-- Citation validation
-- Trust boundary design
 
 ---
 
@@ -271,12 +223,20 @@ If not, it returns:
   - Adaptive chunk sizing
   - Metadata-aware retrieval
   - Possibly multiple embedding models
-- The LLM is intentionally constrained and may refuse to answer even when a human could infer the solution.
+- The LLM is intentionally constrained and may refuse to answer even when a human could infer the solution; this is intentional.
 
-These tradeoffs were made deliberately to prioritize correctness, transparency, and debuggability over recall or conversational fluency.
+Correctness, transparency, and debuggability were prioritized over conversational fluency.
 ---
+Intended Use
 
-## Acceptable Use
+This project is intended as:
+- A local development aid when working with QuantConnect Lean
+- A reference implementation of a grounded RAG system
+- A foundation for building similar assistants for other large technical APIs
 
-You are free to use and modify this code for your own use. 
+It is not intended to replace official documentation or serve as a general chatbot.
+---
+## License & Use
+
+You are free to use and modify this code for your own purposes.
 
