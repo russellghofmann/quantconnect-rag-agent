@@ -236,7 +236,9 @@ This project is intended as:
 - A local development aid when working with QuantConnect Lean
 - A reference implementation of a grounded RAG system
 - A foundation for building similar assistants for other large technical APIs
-It is not intended to replace official documentation or serve as a general chatbot.
+
+
+**It is not intended to replace official documentation or serve as a general chatbot.**
 
 ---
 ## License & Use
