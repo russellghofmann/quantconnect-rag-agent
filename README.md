@@ -214,6 +214,7 @@ If not, it returns:
 - The most relevant excerpts found
 
 ---
+
 ## Caveats & Design Assumptions
 
 - This system was built around a single large, internally consistent technical document (~5,000 pages).
@@ -226,15 +227,17 @@ If not, it returns:
 - The LLM is intentionally constrained and may refuse to answer even when a human could infer the solution; this is intentional.
 
 Correctness, transparency, and debuggability were prioritized over conversational fluency.
+
 ---
-Intended Use
+
+## Intended Use
 
 This project is intended as:
 - A local development aid when working with QuantConnect Lean
 - A reference implementation of a grounded RAG system
 - A foundation for building similar assistants for other large technical APIs
-
 It is not intended to replace official documentation or serve as a general chatbot.
+
 ---
 ## License & Use
 
