@@ -1,0 +1,30 @@
+# -----------------------------
+# Core API & Configuration
+# -----------------------------
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.6
+pydantic-settings>=2.2
+
+# -----------------------------
+# Retrieval & Vector Store
+# -----------------------------
+chromadb>=0.4.24
+sentence-transformers>=2.6
+numpy>=1.26
+
+# -----------------------------
+# PDF Ingestion
+# -----------------------------
+pypdf>=4.0
+
+# -----------------------------
+# LLM Client (OpenAI-compatible)
+# -----------------------------
+httpx>=0.27
+
+# -----------------------------
+# Utilities
+# -----------------------------
+tqdm>=4.66
+python-dotenv>=1.0
